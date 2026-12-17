@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   createFamily,
   createPairCode,
@@ -274,7 +274,10 @@ export const useBestieApp = () => {
     }
   }, [commit, clearRetryTimer, scheduleRetry])
 
-  syncNowRef.current = syncNow
+  // Keep the ref pointing at the latest syncNow without writing to it during render.
+  useLayoutEffect(() => {
+    syncNowRef.current = syncNow
+  }, [syncNow])
 
   useEffect(() => {
     if (appState.syncSession.mode !== 'synced') {
